@@ -51,3 +51,14 @@ Thumbs.db
 
 # Nested Git folders
 **/.git/
+
+# Python test/cache files
+.pytest_cache/
+*.pyo
+
+# AI/cache files
+.cache/
+**/.cache/
+
+# Nested Git folders
+**/.git/
