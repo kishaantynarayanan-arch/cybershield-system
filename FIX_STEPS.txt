@@ -1,0 +1,34 @@
+CyberShield External Share - Missing Model Fix
+
+Error:
+Class "App\Models\ExternalFileShare" not found
+
+Required files:
+
+1. app\Models\ExternalFileShare.php
+2. database\migrations\2026_09_24_000001_create_external_file_shares_table.php
+
+Then run:
+
+composer dump-autoload
+php artisan migrate
+php artisan optimize:clear
+
+Check model:
+
+php artisan tinker
+
+Then type:
+
+class_exists(\App\Models\ExternalFileShare::class);
+
+Expected result:
+
+true
+
+Then:
+
+exit
+
+After that retry:
+Generate External Share Key

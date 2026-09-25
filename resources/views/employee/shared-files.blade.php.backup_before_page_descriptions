@@ -1,0 +1,149 @@
+@extends('layouts.employee')
+
+@section('content')
+
+<style>
+    .shared-files-page { padding-bottom:40px; }
+    .shared-files-title { color:#fff; font-size:42px; font-weight:700; margin:0 0 26px; display:flex; align-items:center; gap:13px; }
+    .shared-files-card { background:#111827; border:1px solid rgba(148,163,184,.10); border-radius:18px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.18); }
+    .shared-files-header { padding:23px 25px 18px; border-bottom:1px solid rgba(148,163,184,.10); }
+    .shared-files-header h4 { color:#f8fafc; margin:0; font-size:18px; font-weight:700; }
+    .shared-files-header p { color:#71829d; margin:6px 0 0; font-size:12px; }
+    .shared-files-body { padding:24px; }
+    .shared-table-wrap { overflow-x:auto; border:1px solid rgba(148,163,184,.10); border-radius:14px; }
+    .shared-table { width:100%; min-width:1100px; margin:0; border-collapse:separate; border-spacing:0; background:#0f172a; color:#e2e8f0; }
+    .shared-table th { background:#1e293b; color:#8ea7c7; text-transform:uppercase; letter-spacing:.05em; font-size:11px; font-weight:700; padding:15px 14px; border-bottom:1px solid rgba(148,163,184,.12); white-space:nowrap; }
+    .shared-table td { color:#dbe5f3; font-size:13px; padding:17px 14px; border-bottom:1px solid rgba(148,163,184,.08); vertical-align:middle; }
+    .shared-table tbody tr:last-child td { border-bottom:0; }
+    .shared-table tbody tr:hover td { background:#131e31; }
+    .shared-table tr.selected-share td { background:#14294a; box-shadow: inset 0 1px rgba(59,130,246,.25), inset 0 -1px rgba(59,130,246,.25); }
+    .file-name { color:#f8fafc; font-weight:600; }
+    .subtle { color:#71829d; font-size:12px; }
+    .badge-share { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:6px 10px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .class-internal { background:rgba(245,158,11,.13); color:#fbbf24; }
+    .class-confidential { background:rgba(239,68,68,.13); color:#fb7185; }
+    .permission-view { background:rgba(59,130,246,.13); color:#60a5fa; }
+    .permission-download { background:rgba(20,184,166,.13); color:#2dd4bf; }
+    .status-active { background:rgba(34,197,94,.13); color:#4ade80; }
+    .status-expired, .status-revoked { background:rgba(100,116,139,.18); color:#94a3b8; }
+    .btn-action { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:8px; font-size:11px; font-weight:700; text-decoration:none; white-space:nowrap; }
+    .btn-view-share { background:rgba(59,130,246,.10); color:#60a5fa; border:1px solid rgba(59,130,246,.26); }
+    .btn-download-share { background:rgba(20,184,166,.10); color:#2dd4bf; border:1px solid rgba(20,184,166,.25); }
+    .btn-view-share:hover { background:#2563eb; color:#fff; }
+    .btn-download-share:hover { background:#0f9f87; color:#fff; }
+    .empty-shares { text-align:center; color:#71829d !important; padding:38px !important; }
+    .pagination-wrap { margin-top:18px; }
+    @media(max-width:768px){ .shared-files-title{font-size:32px;} .shared-files-body{padding:16px;} }
+</style>
+
+<div class="container-fluid shared-files-page">
+    <h1 class="shared-files-title">
+        <i class="bi bi-folder-symlink"></i>
+        Shared Files
+    </h1>
+
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+
+    <div class="shared-files-card">
+        <div class="shared-files-header">
+            <h4>Files Shared With You</h4>
+            <p>Internal and Confidential files directly shared with you by another employee.</p>
+        </div>
+
+        <div class="shared-files-body">
+            <div class="shared-table-wrap">
+                <table class="shared-table">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Shared By</th>
+                            <th>Classification</th>
+                            <th>Permission</th>
+                            <th>Shared Date</th>
+                            <th>Expiry</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($shares as $share)
+                            @php
+                                $classification = strtolower((string) ($share->file->classification ?? ''));
+                                $isSelected = $selectedFileId && (string) $selectedFileId === (string) $share->file_id;
+                                $isExpired = $share->expiry_date && now()->gt($share->expiry_date);
+                                $displayStatus = $isExpired ? 'expired' : strtolower((string) $share->status);
+                            @endphp
+
+                            <tr class="{{ $isSelected ? 'selected-share' : '' }}">
+                                <td>
+                                    <div class="file-name">
+                                        <i class="bi bi-file-earmark-lock me-1 text-primary"></i>
+                                        {{ $share->file->file_name ?? 'Unknown File' }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>{{ $share->owner->name ?? 'Unknown Employee' }}</div>
+                                    <div class="subtle">{{ $share->owner->email ?? '-' }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge-share {{ $classification === 'confidential' ? 'class-confidential' : 'class-internal' }}">
+                                        <i class="bi bi-shield-lock"></i>
+                                        {{ ucfirst($classification ?: 'Internal') }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if($share->permission === 'view')
+                                        <span class="badge-share permission-view"><i class="bi bi-eye"></i> View</span>
+                                    @else
+                                        <span class="badge-share permission-download"><i class="bi bi-download"></i> Download</span>
+                                    @endif
+                                </td>
+                                <td>{{ optional($share->created_at)->format('d M Y H:i') ?? '-' }}</td>
+                                <td>{{ $share->expiry_date ? $share->expiry_date->format('d M Y H:i') : '-' }}</td>
+                                <td>
+                                    <span class="badge-share status-{{ $displayStatus }}">
+                                        {{ ucfirst($displayStatus) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if($displayStatus === 'active')
+                                        @if($share->permission === 'view')
+                                            <a href="{{ route('employee.shared.view', $share->id) }}" class="btn-action btn-view-share">
+                                                <i class="bi bi-eye"></i> View
+                                            </a>
+                                        @elseif($share->permission === 'download')
+                                            <a href="{{ route('employee.shared.download', $share->id) }}" class="btn-action btn-download-share">
+                                                <i class="bi bi-download"></i> Download
+                                            </a>
+                                        @endif
+                                    @else
+                                        <span class="subtle">No access</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="empty-shares">
+                                    <i class="bi bi-folder2-open fs-3 d-block mb-2"></i>
+                                    No files have been shared with you yet.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($shares->hasPages())
+                <div class="pagination-wrap">{{ $shares->links() }}</div>
+            @endif
+        </div>
+    </div>
+</div>
+
+@endsection

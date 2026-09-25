@@ -1,0 +1,140 @@
+{
+    "Dashboard": "Dashboard",
+    "My Files": "My Files",
+    "Available Files": "Available Files",
+    "File History": "File History",
+    "Shared With Me": "Shared With Me",
+    "Access Request": "Access Request",
+    "Settings": "Settings",
+
+    "Notifications": "Notifications",
+    "File uploaded successfully": "File uploaded successfully",
+    "Access request updated": "Access request updated",
+    "File shared with you": "File shared with you",
+    "View All Notifications": "View All Notifications",
+
+    "My Profile": "My Profile",
+    "Logout": "Logout",
+
+    "Account Settings": "Account Settings",
+    "Full Name": "Full Name",
+    "Email": "Email",
+    "Role": "Role",
+    "Employee": "Employee",
+    "Edit Profile": "Edit Profile",
+
+    "Security": "Security",
+    "OTP Authentication": "OTP Authentication",
+    "Enabled": "Enabled",
+    "Password": "Password",
+    "AES Encryption": "AES Encryption",
+    "Change Password": "Change Password",
+
+    "Notification Preferences": "Notification Preferences",
+    "Email Notifications": "Email Notifications",
+    "File Share Notifications": "File Share Notifications",
+    "Security Alerts": "Security Alerts",
+
+    "Storage Information": "Storage Information",
+    "Storage Usage": "Storage Usage",
+    "Used Space": "Used Space",
+    "Available Space": "Available Space",
+    "Storage Limit": "Storage Limit",
+
+    "Language Settings": "Language Settings",
+    "Choose the language you want to use throughout the CyberShield system.": "Choose the language you want to use throughout the CyberShield system.",
+    "System Language": "System Language",
+    "Save Language": "Save Language",
+
+    "CyberShield Dashboard": "CyberShield Dashboard",
+    "AI Security Assistant": "AI Security Assistant",
+    "Uploaded documents are automatically analyzed by the CyberShield AI Security Assistant.": "Uploaded documents are automatically analyzed by the CyberShield AI Security Assistant.",
+
+    "AI System Active": "AI System Active",
+    "Upload": "Upload",
+    "AI Analysis": "AI Analysis",
+    "Security Decision": "Security Decision",
+
+    "Employee uploads a document.": "Employee uploads a document.",
+    "AI analyzes the document automatically.": "AI analyzes the document automatically.",
+    "The document follows the appropriate security workflow.": "The document follows the appropriate security workflow.",
+
+    "Document Analysis": "Document Analysis",
+    "Latest documents uploaded by you and their AI analysis status.": "Latest documents uploaded by you and their AI analysis status.",
+
+    "Document": "Document",
+    "AI Status": "AI Status",
+    "Classification": "Classification",
+    "Security Action": "Security Action",
+
+    "AI Analysis Complete": "AI Analysis Complete",
+    "Confidential": "Confidential",
+    "Administrator Review": "Administrator Review",
+    "Public": "Public",
+    "Internal": "Internal",
+
+    "Upload File": "Upload File",
+    "Choose File": "Choose File",
+    "Upload Document": "Upload Document",
+    "Download": "Download",
+    "Delete": "Delete",
+    "Restore": "Restore",
+    "Share": "Share",
+    "View": "View",
+    "Cancel": "Cancel",
+    "Submit": "Submit",
+    "Save": "Save",
+    "Update": "Update",
+    "Search": "Search",
+    "Status": "Status",
+    "Action": "Action",
+    "Date": "Date",
+    "Name": "Name",
+    "Description": "Description",
+
+    "File Name": "File Name",
+    "File Size": "File Size",
+    "Uploaded At": "Uploaded At",
+    "Uploaded By": "Uploaded By",
+
+    "No files found.": "No files found.",
+    "No notifications found.": "No notifications found.",
+
+    
+    "Current Password": "Current Password",
+    "New Password": "New Password",
+    "Confirm Password": "Confirm Password",
+    "Update Password": "Update Password",
+
+    "Profile": "Profile",
+    "Update Profile": "Update Profile",
+    "Profile Photo": "Profile Photo",
+    "Remove Photo": "Remove Photo",
+    "Upload Photo": "Upload Photo",
+
+    "Shared Files": "Shared Files",
+    "Files Shared With Me": "Files Shared With Me",
+    "Share File": "Share File",
+    "Shared By": "Shared By",
+    "Shared Date": "Shared Date",
+    "Revoke Access": "Revoke Access",
+
+    "Access Requests": "Access Requests",
+    "Request Access": "Request Access",
+    "Approve": "Approve",
+    "Reject": "Reject",
+    "Pending": "Pending",
+    "Approved": "Approved",
+    "Rejected": "Rejected",
+
+
+    "Deleted Files": "Deleted Files",
+    "Restore File": "Restore File",
+    "Permanently Delete": "Permanently Delete",
+
+    "Welcome": "Welcome",
+    "Welcome back": "Welcome back",
+    "Good morning": "Good morning",
+    "Good afternoon": "Good afternoon",
+    "Good evening": "Good evening"
+}
