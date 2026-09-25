@@ -11,12 +11,40 @@
 
 
 # =========================================================
+# CREDENTIALS / SECRET FILES
+# =========================================================
+*.pem
+*.key
+*.p12
+*.pfx
+
+credentials.json
+**/credentials.json
+
+secrets.json
+**/secrets.json
+
+
+# =========================================================
+# AUTHENTICATION / SESSION FILES
+# =========================================================
+cookies
+cookies.txt
+**/cookies
+**/cookies.txt
+
+*.session
+*.session-journal
+
+
+# =========================================================
 # LARAVEL
 # =========================================================
 vendor/
 **/vendor/
 
 storage/*.key
+
 storage/logs/
 **/storage/logs/
 
@@ -26,11 +54,9 @@ bootstrap/cache/*.php
 # =========================================================
 # CONFIDENTIAL / USER-UPLOADED FILES
 # =========================================================
-# Laravel public storage symlink/folder
 public/storage/
 **/public/storage/
 
-# Common confidential/private upload folders
 storage/app/private/
 storage/app/uploads/
 storage/app/confidential/
@@ -39,7 +65,6 @@ storage/app/confidential/
 **/storage/app/uploads/
 **/storage/app/confidential/
 
-# Public uploaded files
 public/uploads/
 **/public/uploads/
 
@@ -118,6 +143,26 @@ Thumbs.db
 # =========================================================
 *.sqlite
 *.sqlite3
+
+
+# =========================================================
+# TEMPORARY / BACKUP FILES
+# =========================================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+~*
+
+
+# =========================================================
+# TEST / LOCAL DEVELOPMENT FILES
+# =========================================================
+coverage/
+**/coverage/
+
+.phpunit.result.cache
 
 
 # =========================================================
