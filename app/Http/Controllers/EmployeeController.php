@@ -175,41 +175,65 @@ class EmployeeController extends Controller
 
 
     public function show($id)
-
-
-
     {
-
-
-
         $employee = User::where('role', 'employee')
-
-
-
             ->findOrFail($id);
 
+        /*
+        |--------------------------------------------------------------------------
+        | LATEST AI USER BEHAVIOUR
+        |--------------------------------------------------------------------------
+        */
 
+        $latestBehaviorPrediction = BehaviorPrediction::where(
+                'user_id',
+                $employee->id
+            )
+            ->orderByDesc('predicted_at')
+            ->orderByDesc('id')
+            ->first();
 
+        /*
+        |--------------------------------------------------------------------------
+        | DEFAULT VALUES
+        |--------------------------------------------------------------------------
+        |
+        | These defaults allow the employee details page to load even when
+        | this employee does not have a saved behaviour prediction yet.
+        |
+        */
 
+        $behaviorPrediction = 'Normal';
+        $behaviorRiskLevel = 'Low';
+        $behaviorRiskScore = 0.0;
 
+        /*
+        |--------------------------------------------------------------------------
+        | USE LATEST SAVED AI RESULT
+        |--------------------------------------------------------------------------
+        */
 
+        if ($latestBehaviorPrediction) {
+            $behaviorPrediction =
+                $latestBehaviorPrediction->prediction ?? 'Normal';
+
+            $behaviorRiskLevel =
+                $latestBehaviorPrediction->risk_level ?? 'Low';
+
+            $behaviorRiskScore =
+                (float) ($latestBehaviorPrediction->risk_score ?? 0);
+        }
 
         return view(
-
-
-
             'admin.employee-details',
-
-
-
-            compact('employee')
-
-
-
+            compact(
+                'employee',
+                'latestBehaviorPrediction',
+                'behaviorPrediction',
+                'behaviorRiskLevel',
+                'behaviorRiskScore'
+            )
         );
-
-
-
     }
 
 
