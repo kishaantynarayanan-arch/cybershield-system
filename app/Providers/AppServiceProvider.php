@@ -2,24 +2,22 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-       Paginator::useBootstrapFive();
+        URL::forceRootUrl(
+            'https://cybershield-system-production.up.railway.app'
+        );
+
+        URL::forceScheme('https');
     }
 }
