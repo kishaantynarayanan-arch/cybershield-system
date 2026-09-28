@@ -2090,50 +2090,101 @@ class EmployeeFileController extends Controller
 
     private function scanFileWithClamAv(string $filePath): array
     {
+        /*
+        |--------------------------------------------------------------------------
+        | RESOLVE CLAMAV EXECUTABLE
+        |--------------------------------------------------------------------------
+        |
+        | Windows local development:
+        | C:\Program Files\ClamAV\clamscan.exe
+        |
+        | Railway / Linux:
+        | /usr/bin/clamscan
+        |
+        | Railway variable:
+        | CLAMAV_PATH=/usr/bin/clamscan
+        |
+        */
+
+        $defaultClamAvPath =
+            PHP_OS_FAMILY === 'Windows'
+                ? 'C:\\Program Files\\ClamAV\\clamscan.exe'
+                : '/usr/bin/clamscan';
+
         $clamAvPath = env(
             'CLAMAV_PATH',
-            'C:\Program Files\ClamAV\clamscan.exe'
+            $defaultClamAvPath
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK CLAMAV EXISTS
+        |--------------------------------------------------------------------------
+        */
+
         if (!is_file($clamAvPath)) {
+
+            logger()->error(
+                'CyberShield ClamAV executable was not found.',
+                [
+                    'configured_path' => $clamAvPath,
+                    'os_family' => PHP_OS_FAMILY,
+                ]
+            );
+
             return [
                 'status' => 'Error',
                 'scanner' => 'ClamAV',
-                'result' => 'ClamAV executable was not found.',
+                'result' =>
+                    'ClamAV executable was not found at: ' .
+                    $clamAvPath,
                 'detection' => null,
             ];
         }
 
         /*
         |--------------------------------------------------------------------------
-        | FILE EXISTS BEFORE SCAN
+        | CHECK UPLOADED FILE EXISTS
         |--------------------------------------------------------------------------
         */
 
         if (!is_file($filePath)) {
+
             return [
                 'status' => 'EndpointBlocked',
-                'scanner' => 'Windows Security / Endpoint Protection',
+                'scanner' =>
+                    PHP_OS_FAMILY === 'Windows'
+                        ? 'Windows Security / Endpoint Protection'
+                        : 'Endpoint Protection',
                 'result' =>
-                    'The uploaded file was no longer available before ClamAV could scan it. ' .
-                    'Windows endpoint protection may have quarantined or removed it.',
+                    'The uploaded file was no longer available before ClamAV could scan it.',
                 'detection' =>
                     'File removed or quarantined by endpoint protection',
             ];
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | BUILD CLAMAV COMMAND
+        |--------------------------------------------------------------------------
+        */
+
         $command =
-            '"' .
-            str_replace('"', '\\"', $clamAvPath) .
-            '" --no-summary "' .
-            str_replace('"', '\\"', $filePath) .
-            '"';
+            escapeshellarg($clamAvPath) .
+            ' --no-summary ' .
+            escapeshellarg($filePath);
 
         $descriptors = [
             0 => ['pipe', 'r'],
             1 => ['pipe', 'w'],
             2 => ['pipe', 'w'],
         ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | START CLAMAV PROCESS
+        |--------------------------------------------------------------------------
+        */
 
         $process = proc_open(
             $command,
@@ -2142,6 +2193,16 @@ class EmployeeFileController extends Controller
         );
 
         if (!is_resource($process)) {
+
+            logger()->error(
+                'CyberShield could not start ClamAV.',
+                [
+                    'clamav_path' => $clamAvPath,
+                    'file_path' => $filePath,
+                    'os_family' => PHP_OS_FAMILY,
+                ]
+            );
+
             return [
                 'status' => 'Error',
                 'scanner' => 'ClamAV',
@@ -2150,13 +2211,40 @@ class EmployeeFileController extends Controller
             ];
         }
 
-        fclose($pipes[0]);
+        /*
+        |--------------------------------------------------------------------------
+        | CLOSE STDIN
+        |--------------------------------------------------------------------------
+        */
 
-        $stdout = stream_get_contents($pipes[1]);
-        fclose($pipes[1]);
+        if (isset($pipes[0]) && is_resource($pipes[0])) {
+            fclose($pipes[0]);
+        }
 
-        $stderr = stream_get_contents($pipes[2]);
-        fclose($pipes[2]);
+        /*
+        |--------------------------------------------------------------------------
+        | READ STDOUT / STDERR
+        |--------------------------------------------------------------------------
+        */
+
+        $stdout = '';
+        $stderr = '';
+
+        if (isset($pipes[1]) && is_resource($pipes[1])) {
+            $stdout = stream_get_contents($pipes[1]) ?: '';
+            fclose($pipes[1]);
+        }
+
+        if (isset($pipes[2]) && is_resource($pipes[2])) {
+            $stderr = stream_get_contents($pipes[2]) ?: '';
+            fclose($pipes[2]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET EXIT CODE
+        |--------------------------------------------------------------------------
+        */
 
         $exitCode = proc_close($process);
 
@@ -2166,27 +2254,43 @@ class EmployeeFileController extends Controller
             $stderr
         );
 
+        logger()->info(
+            'CyberShield ClamAV scan completed.',
+            [
+                'exit_code' => $exitCode,
+                'clamav_path' => $clamAvPath,
+                'os_family' => PHP_OS_FAMILY,
+                'output' => $output,
+            ]
+        );
+
         /*
         |--------------------------------------------------------------------------
-        | CLAMAV EXIT CODES
+        | EXIT CODE 0 = CLEAN
         |--------------------------------------------------------------------------
-        |
-        | 0 = clean
-        | 1 = infected
-        | 2 = scan error
-        |
         */
 
         if ($exitCode === 0) {
+
             return [
                 'status' => 'Clean',
                 'scanner' => 'ClamAV',
-                'result' => $output,
+                'result' =>
+                    $output !== ''
+                        ? $output
+                        : 'No threats detected.',
                 'detection' => null,
             ];
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | EXIT CODE 1 = MALWARE FOUND
+        |--------------------------------------------------------------------------
+        */
+
         if ($exitCode === 1) {
+
             $detection = null;
 
             if (
@@ -2211,18 +2315,8 @@ class EmployeeFileController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | WINDOWS ENDPOINT PROTECTION INTERCEPTION
+        | CHECK WHETHER FILE DISAPPEARED
         |--------------------------------------------------------------------------
-        |
-        | EICAR and other known malicious test files may be quarantined by
-        | Windows Security before ClamAV can open them. In that situation
-        | clamscan commonly reports "Can't access file", "No such file", or
-        | Windows error 225.
-        |
-        | We do NOT pretend ClamAV confirmed a virus. Instead, return a separate
-        | EndpointBlocked status so CyberShield can raise a High-risk security
-        | event stating that endpoint protection blocked/quarantined the file.
-        |
         */
 
         $fileDisappeared = !is_file($filePath);
@@ -2232,17 +2326,71 @@ class EmployeeFileController extends Controller
             || stripos($output, "Can't access file") !== false
             || stripos($output, "Can't open file") !== false
             || stripos($output, 'No such file or directory') !== false
-            || preg_match('/(?:^|\D)225(?:\D|$)/', $output);
+            || preg_match('/(?:^|\\D)225(?:\\D|$)/', $output);
 
-        if ($endpointBlocked) {
+        /*
+        |--------------------------------------------------------------------------
+        | WINDOWS ENDPOINT PROTECTION
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            PHP_OS_FAMILY === 'Windows'
+            && $endpointBlocked
+        ) {
+
             return [
                 'status' => 'EndpointBlocked',
-                'scanner' => 'Windows Security / Endpoint Protection',
-                'result' => $output,
+                'scanner' =>
+                    'Windows Security / Endpoint Protection',
+                'result' =>
+                    $output !== ''
+                        ? $output
+                        : 'The uploaded file was blocked or removed by endpoint protection.',
                 'detection' =>
                     'File blocked or quarantined by endpoint protection',
             ];
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | LINUX FILE DISAPPEARED
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            PHP_OS_FAMILY !== 'Windows'
+            && $fileDisappeared
+        ) {
+
+            return [
+                'status' => 'EndpointBlocked',
+                'scanner' => 'Endpoint Protection',
+                'result' =>
+                    $output !== ''
+                        ? $output
+                        : 'The uploaded file disappeared before the malware scan completed.',
+                'detection' =>
+                    'File removed before malware scan completed',
+            ];
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | CLAMAV RUNTIME / DATABASE ERROR
+        |--------------------------------------------------------------------------
+        */
+
+        logger()->error(
+            'CyberShield ClamAV scan failed.',
+            [
+                'exit_code' => $exitCode,
+                'output' => $output,
+                'clamav_path' => $clamAvPath,
+                'file_path' => $filePath,
+                'os_family' => PHP_OS_FAMILY,
+            ]
+        );
 
         return [
             'status' => 'Error',
@@ -2250,14 +2398,12 @@ class EmployeeFileController extends Controller
             'result' =>
                 $output !== ''
                     ? $output
-                    : 'ClamAV returned scan error code ' . $exitCode . '.',
+                    : 'ClamAV returned scan error code ' .
+                        $exitCode .
+                        '.',
             'detection' => null,
         ];
     }
-
-
-
-
 
 
 
