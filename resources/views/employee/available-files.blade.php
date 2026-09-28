@@ -208,9 +208,115 @@
         margin-bottom: 12px;
     }
 
+
+    /* =========================================================
+       CYBERSHIELD CUSTOM PAGINATION
+       Does NOT depend on Laravel default pagination CSS
+    ========================================================== */
+
     .pagination-wrap {
-        margin-top: 22px;
+        margin-top: 26px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
     }
+
+    .pagination-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .cyber-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .cyber-page-btn {
+        min-width: 40px;
+        height: 40px;
+        padding: 0 13px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #111c2f;
+        border: 1px solid #2c4160;
+        border-radius: 9px;
+
+        color: #a9c5e8 !important;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+
+        text-decoration: none !important;
+
+        transition:
+            background-color .18s ease,
+            border-color .18s ease,
+            color .18s ease,
+            transform .18s ease,
+            box-shadow .18s ease;
+    }
+
+    .cyber-page-btn:hover {
+        background: #1a2b45;
+        border-color: #3b82f6;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        text-decoration: none !important;
+    }
+
+    .cyber-page-btn.active {
+        background: #2563eb;
+        border-color: #3b82f6;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, .30);
+    }
+
+    .cyber-page-btn.disabled {
+        opacity: .38;
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .cyber-page-arrow {
+        min-width: auto;
+        padding-left: 15px;
+        padding-right: 15px;
+        gap: 6px;
+    }
+
+    .cyber-pagination-dots {
+        min-width: 30px;
+        height: 40px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #7189a8;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .pagination-information {
+        color: #7890ad;
+        font-size: 12px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .pagination-information strong {
+        color: #a8c4e7;
+        font-weight: 600;
+    }
+
 
     .employee-alert {
         border-radius: 12px;
@@ -311,6 +417,7 @@
         border-color: #94a3b8;
     }
 
+
     @media (max-width: 900px) {
         .employee-files-card {
             padding: 18px;
@@ -320,7 +427,36 @@
             font-size: 27px;
         }
     }
+
+
+    @media (max-width: 600px) {
+        .cyber-pagination {
+            gap: 5px;
+        }
+
+        .cyber-page-btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 10px;
+            font-size: 12px;
+        }
+
+        .cyber-page-arrow span {
+            display: none;
+        }
+
+        .cyber-page-arrow {
+            width: 36px;
+            padding: 0;
+        }
+
+        .cyber-pagination-dots {
+            min-width: 22px;
+            height: 36px;
+        }
+    }
 </style>
+
 
 <div class="container-fluid employee-files-page">
 
@@ -342,6 +478,8 @@
 
     </div>
 
+
+    {{-- SUCCESS MESSAGE --}}
     @if(session('success'))
         <div class="employee-alert employee-alert-success">
             <i class="bi bi-check-circle-fill me-2"></i>
@@ -349,6 +487,8 @@
         </div>
     @endif
 
+
+    {{-- ERROR MESSAGE --}}
     @if(session('error'))
         <div class="employee-alert employee-alert-danger">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
@@ -356,12 +496,15 @@
         </div>
     @endif
 
+
+    {{-- VALIDATION ERROR --}}
     @if($errors->any())
         <div class="employee-alert employee-alert-danger">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
             {{ $errors->first() }}
         </div>
     @endif
+
 
 
     <div class="employee-files-card">
@@ -381,13 +524,16 @@
                         </tr>
                     </thead>
 
+
                     <tbody>
 
                         @foreach($files as $file)
 
                             @php
+
                                 $classification =
                                     strtolower((string) ($file->classification ?? ''));
+
 
                                 $badgeClass =
                                     $classification === 'public'
@@ -398,6 +544,7 @@
                                                 : 'classification-confidential'
                                         );
 
+
                                 $badgeIcon =
                                     $classification === 'public'
                                         ? 'bi-check-circle-fill'
@@ -406,11 +553,15 @@
                                                 ? 'bi-exclamation-circle-fill'
                                                 : 'bi-shield-lock-fill'
                                         );
+
                             @endphp
+
 
                             <tr>
 
+                                {{-- FILE NAME --}}
                                 <td>
+
                                     <div class="file-cell">
 
                                         <div class="file-cell-icon">
@@ -422,24 +573,41 @@
                                         </div>
 
                                     </div>
+
                                 </td>
 
+
+                                {{-- OWNER --}}
                                 <td>
+
                                     <div class="owner-cell">
+
                                         <i class="bi bi-person-circle"></i>
+
                                         <span>
                                             {{ $file->user->name ?? 'Unknown Employee' }}
                                         </span>
+
                                     </div>
+
                                 </td>
 
+
+                                {{-- CLASSIFICATION --}}
                                 <td>
+
                                     <span class="classification-badge {{ $badgeClass }}">
+
                                         <i class="bi {{ $badgeIcon }}"></i>
+
                                         {{ ucfirst($classification) }}
+
                                     </span>
+
                                 </td>
 
+
+                                {{-- ACTION --}}
                                 <td>
 
                                     @if($classification === 'public')
@@ -472,7 +640,11 @@
 
                             </tr>
 
+
+
+                            {{-- REQUEST ACCESS MODAL --}}
                             @if($classification !== 'public')
+
                                 <div
                                     class="modal fade request-modal"
                                     id="requestAccessModal{{ $file->id }}"
@@ -480,17 +652,24 @@
                                     aria-labelledby="requestAccessModalLabel{{ $file->id }}"
                                     aria-hidden="true"
                                 >
+
                                     <div class="modal-dialog modal-dialog-centered">
+
                                         <div class="modal-content">
+
 
                                             <form
                                                 method="POST"
                                                 action="{{ route('employee.request', $file->id) }}"
                                             >
+
                                                 @csrf
 
+
                                                 <div class="modal-header">
+
                                                     <div>
+
                                                         <h5
                                                             class="modal-title"
                                                             id="requestAccessModalLabel{{ $file->id }}"
@@ -501,7 +680,9 @@
                                                         <div class="small text-muted mt-1">
                                                             {{ $file->file_name }}
                                                         </div>
+
                                                     </div>
+
 
                                                     <button
                                                         type="button"
@@ -509,17 +690,21 @@
                                                         data-bs-dismiss="modal"
                                                         aria-label="Close"
                                                     ></button>
+
                                                 </div>
+
 
                                                 <div class="modal-body">
 
                                                     <div class="mb-3">
+
                                                         <label
                                                             for="reason_{{ $file->id }}"
                                                             class="form-label"
                                                         >
                                                             Reason for Request
                                                         </label>
+
 
                                                         <textarea
                                                             id="reason_{{ $file->id }}"
@@ -531,19 +716,29 @@
                                                             required
                                                         ></textarea>
 
+
                                                         <div class="form-text">
                                                             The file owner will review your reason before approving or rejecting the request.
                                                         </div>
+
                                                     </div>
 
+
                                                     <div class="small">
-                                                        <strong>Classification:</strong>
+
+                                                        <strong>
+                                                            Classification:
+                                                        </strong>
+
                                                         {{ ucfirst($classification) }}
+
                                                     </div>
 
                                                 </div>
 
+
                                                 <div class="modal-footer">
+
                                                     <button
                                                         type="button"
                                                         class="btn btn-outline-secondary"
@@ -552,6 +747,7 @@
                                                         Cancel
                                                     </button>
 
+
                                                     <button
                                                         type="submit"
                                                         class="btn btn-warning"
@@ -559,14 +755,20 @@
                                                         <i class="bi bi-send me-1"></i>
                                                         Send Request
                                                     </button>
+
                                                 </div>
+
 
                                             </form>
 
                                         </div>
+
                                     </div>
+
                                 </div>
+
                             @endif
+
 
                         @endforeach
 
@@ -576,23 +778,313 @@
 
             </div>
 
-            @if(method_exists($files, 'links'))
+
+
+            {{-- =====================================================
+                 CUSTOM CYBERSHIELD PAGINATION
+            ====================================================== --}}
+
+            @if(
+                method_exists($files, 'hasPages') &&
+                $files->hasPages()
+            )
+
+                @php
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Preserve existing query parameters
+                    |--------------------------------------------------------------------------
+                    |
+                    | Example:
+                    | /employee/available-files?search=abc&page=2
+                    |
+                    | This prevents filters/search parameters from disappearing
+                    | when changing pagination pages.
+                    |
+                    */
+
+                    $files->appends(request()->except('page'));
+
+
+                    $currentPage = $files->currentPage();
+
+                    $lastPage = $files->lastPage();
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Display maximum 5 nearby page buttons
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $startPage = max(
+                        1,
+                        $currentPage - 2
+                    );
+
+
+                    $endPage = min(
+                        $lastPage,
+                        $currentPage + 2
+                    );
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Make sure we display up to 5 page numbers where possible
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (($endPage - $startPage) < 4) {
+
+                        if ($startPage === 1) {
+
+                            $endPage = min(
+                                $lastPage,
+                                5
+                            );
+
+                        } elseif ($endPage === $lastPage) {
+
+                            $startPage = max(
+                                1,
+                                $lastPage - 4
+                            );
+
+                        }
+
+                    }
+
+                @endphp
+
+
+
                 <div class="pagination-wrap">
-                    {{ $files->links() }}
+
+                    <div class="pagination-container">
+
+
+                        <div class="cyber-pagination">
+
+
+                            {{-- ==============================
+                                 PREVIOUS BUTTON
+                            =============================== --}}
+
+                            @if($files->onFirstPage())
+
+                                <span
+                                    class="cyber-page-btn cyber-page-arrow disabled"
+                                    aria-disabled="true"
+                                >
+                                    <i class="bi bi-chevron-left"></i>
+
+                                    <span>
+                                        Previous
+                                    </span>
+                                </span>
+
+                            @else
+
+                                <a
+                                    href="{{ $files->previousPageUrl() }}"
+                                    class="cyber-page-btn cyber-page-arrow"
+                                    rel="prev"
+                                >
+                                    <i class="bi bi-chevron-left"></i>
+
+                                    <span>
+                                        Previous
+                                    </span>
+                                </a>
+
+                            @endif
+
+
+
+                            {{-- ==============================
+                                 FIRST PAGE
+                            =============================== --}}
+
+                            @if($startPage > 1)
+
+                                <a
+                                    href="{{ $files->url(1) }}"
+                                    class="cyber-page-btn"
+                                >
+                                    1
+                                </a>
+
+
+                                @if($startPage > 2)
+
+                                    <span class="cyber-pagination-dots">
+                                        ...
+                                    </span>
+
+                                @endif
+
+                            @endif
+
+
+
+                            {{-- ==============================
+                                 PAGE NUMBER BUTTONS
+                            =============================== --}}
+
+                            @for(
+                                $page = $startPage;
+                                $page <= $endPage;
+                                $page++
+                            )
+
+                                @if($page === $currentPage)
+
+                                    <span
+                                        class="cyber-page-btn active"
+                                        aria-current="page"
+                                    >
+                                        {{ $page }}
+                                    </span>
+
+                                @else
+
+                                    <a
+                                        href="{{ $files->url($page) }}"
+                                        class="cyber-page-btn"
+                                    >
+                                        {{ $page }}
+                                    </a>
+
+                                @endif
+
+                            @endfor
+
+
+
+                            {{-- ==============================
+                                 LAST PAGE
+                            =============================== --}}
+
+                            @if($endPage < $lastPage)
+
+                                @if($endPage < ($lastPage - 1))
+
+                                    <span class="cyber-pagination-dots">
+                                        ...
+                                    </span>
+
+                                @endif
+
+
+                                <a
+                                    href="{{ $files->url($lastPage) }}"
+                                    class="cyber-page-btn"
+                                >
+                                    {{ $lastPage }}
+                                </a>
+
+                            @endif
+
+
+
+                            {{-- ==============================
+                                 NEXT BUTTON
+                            =============================== --}}
+
+                            @if($files->hasMorePages())
+
+                                <a
+                                    href="{{ $files->nextPageUrl() }}"
+                                    class="cyber-page-btn cyber-page-arrow"
+                                    rel="next"
+                                >
+
+                                    <span>
+                                        Next
+                                    </span>
+
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </a>
+
+                            @else
+
+                                <span
+                                    class="cyber-page-btn cyber-page-arrow disabled"
+                                    aria-disabled="true"
+                                >
+
+                                    <span>
+                                        Next
+                                    </span>
+
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </span>
+
+                            @endif
+
+
+                        </div>
+
+
+
+                        {{-- PAGINATION INFORMATION --}}
+
+                        <div class="pagination-information">
+
+                            Showing
+
+                            <strong>
+                                {{ $files->firstItem() }}
+                            </strong>
+
+                            to
+
+                            <strong>
+                                {{ $files->lastItem() }}
+                            </strong>
+
+                            of
+
+                            <strong>
+                                {{ $files->total() }}
+                            </strong>
+
+                            files
+
+                        </div>
+
+
+                    </div>
+
                 </div>
+
             @endif
+
+
 
         @else
 
+
+            {{-- EMPTY STATE --}}
+
             <div class="empty-state">
+
                 <i class="bi bi-folder-x"></i>
+
                 <div class="fw-semibold text-white mb-1">
                     No employee files available
                 </div>
+
                 <div>
                     Files from other employees will appear here when available.
                 </div>
+
             </div>
+
 
         @endif
 
